@@ -19,6 +19,27 @@
   - save()を呼ぶと、deepen.jsonが保存される
     - 既存のsave_deepen_jsonと同じ機能を提供
 
+## 知識メモ
+
+### `from __future__ import annotations`
+
+`from __future__ import annotations` は、Pythonの型ヒントで「前方参照」を有効にするために記述されています。
+
+これにより、まだ定義されていないクラスや、定義中のクラス自身を型ヒントとして使用できるようになります。
+
+```python
+@dataclass(frozen=True)
+class Deepen3DBBoxFields:
+...
+    @classmethod
+    def from_global_t4box(cls, global_box: T4Box3D) -> "Deepen3DBBoxFields":
+...
+```
+
+`from_global_t4box` メソッドは、`Deepen3DBBoxFields`クラスのインスタンスを返しますが、この時点ではまだ`Deepen3DBBoxFields`クラスの定義が完了していません。
+
+`from __future__ import annotations`がない場合、このようなコードはNameErrorを引き起こします。この一行を追加することで、Pythonは型ヒントを文字列として解釈し、実行時のエラーを防ぐことができます。
+
 ## 12/04 TODO
 
 TODO
