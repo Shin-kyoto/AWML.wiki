@@ -29,6 +29,9 @@ TODO
 - deepen file nameの処理
   - https://github.com/tier4/AWML/pull/139#discussion_r2576479517
 - _build_scene_annotationsがごついので、分割したい
+  - 方針: データ構造に、データ構造を処理する処理を紐付ける: カプセル化
+  - Deepen3DBBoxFieldsに、T4Box3Dからloadするメンバ関数を追加
+  - AWMLInfoに、frameごとのlist[T4Box3D]を作成するメンバ関数を追加
 
 DONE
 - 日本語コメントを除去する
