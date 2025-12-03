@@ -47,6 +47,7 @@ TODO
 - ANNOTATION_TOOL_CLASSESの処理
   - ポリモーフィズムを使えるという意味では良い。
   - strからclassへのmapping方法が微妙。
+- _load_infoを関数として切り出すか否か
 
 DONE
 - 日本語コメントを除去する
