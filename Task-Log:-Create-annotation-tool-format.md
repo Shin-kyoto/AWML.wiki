@@ -27,6 +27,7 @@ TODO
   - ポリモーフィズムを使えるという意味では良い。
   - strからclassへのmapping方法が微妙。
 - deepen file nameの処理
+  - https://github.com/tier4/AWML/pull/139#discussion_r2576479517
 - _build_scene_annotationsがごついので、分割したい
 
 DONE
