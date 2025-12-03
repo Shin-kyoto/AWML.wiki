@@ -37,3 +37,103 @@
 - 4. 最終的に{deepen id: deepen json path}の辞書を出力する。
 
 ただし、non annotated t4 nameとdeepen idのマッピングを定義したYAMLファイルが引数になければ、info.pklに含まれる全てのnon annotated t4 nameを対象にして、deepen.jsonを`Pseudo_` prefix付きで生成する。
+
+### 要件
+
+- 1. --dataset-idの代わりに、non annotated t4 nameとdeepen idのマッピングを定義したYAMLファイルを受け取るようにする。
+- 2. info.pklには、YAMLで指定された各non annotated t4 name（ディレクトリ）が含まれている。
+- 3. 各non annotated t4 nameのデータに対し、`Pseudo_` prefixをつけてdeepen.jsonを作成する。
+  - e.g.
+    - non annotated t4 name: `DB_J6Gen2_v2_1_Shiojiri_kids_x2_dev_b3902d62-9777-496d-846b-39c3db7b9dcf_2025-04-09_11-34-42_11-35-0`
+    - deepen id: uuid
+    - deepen.jsonの名前: `Pseudo_DB_J6Gen2_v2_1_Shiojiri_kids_x2_dev_b3902d62-9777-496d-846b-39c3db7b9dcf_2025-04-09_11-34-42_11-35-0.json`
+- 4. 最終的に{deepen id: deepen json path}の辞書を出力する。
+
+ただし、non annotated t4 nameとdeepen idのマッピングを定義したYAMLファイルが引数になければ、info.pklに含まれる全てのnon annotated t4 nameを対象にして、deepen.jsonを`Pseudo_` prefix付きで生成する。
+
+### 設計
+
+#### main関数
+
+- 責務: 引数解釈、IDマッピングの準備、処理の呼び出し、最終出力。
+- フロー:
+--dataname-to-anntool-id (YAML) を読み込み、IDマップを準備する。なければ作成する。
+create_annotation_tool_formatを呼び出す。この関数に全ての処理を委任する。
+結果としてlist[AnnotationToolDataset]を受け取る。
+
+
+##### create_annotation_tool_format の修正
+
+```python
+annotation_tool_format_dataset: list[AnnotationToolDataset] = create_annotation_tool_format(
+    info_path=args.input, output_dir=args.output_dir, output_format=args.output_format, dataname_to_anntool_id=dataname_to_anntool_id,
+)
+```
+
+- 引数として info_path, output_dir, output_format, そしてオプショナルな dataname_to_anntool_id を受け取ります。
+
+- ステップ1: データの読み込みとグループ化
+AWML3DInfo.load(info_path) を呼び出し、データセットごとにグループ化された list[AWML3DInfo] を取得します。
+
+- ステップ2: IDマッピングの準備
+  - 引数 dataname_to_anntool_id が None の場合、list[AWML3DInfo] をループし、各 awml_info.source_dataset_name をキーとして uuid を生成し、IDマップをここで完成させます。
+- ステップ3: 変換と保存の実行
+  - list[AWML3DInfo] をループし、各 awml_info オブジェクトに対して以下を実行します。
+    - IDマップから tool_id を取得します。
+    - AnnotationToolDataset.create_from_info を呼び出し、変換と保存を行います。
+- ステップ4: 結果の返却
+  - 生成された AnnotationToolDataset オブジェクトのリストを返します。
+
+#### awml_info.py の修正
+
+- AWMLInfo に t4_dataset_name: str 属性を追加します。
+- AWML3DInfo.load_from_info が list[AWML3DInfo] を返すように実装します（単一パスでのグループ化ロジックを含む）。
+
+#### annotation_tool_dataset.py の修正
+
+-  AnnotationToolDataset に以下のメンバ変数を追加します。
+  - t4_dataset_id(旧dataset_id)
+  - ann_tool_id(annotation_tool_idの方が良いかな？)
+  - ann_tool_file_path
+
+- DeepenDataset に create_from_info ファクトリメソッドを実装し、その中でオブジェクト生成とファイル保存を行うようにします
+
+### 変更戦略
+
+1.  **引数パーサーの更新 (`parse_args`)**
+    *   `--dataset-id`引数を廃止し、代わりに`--dataname-to-anntool-id`というYAMLファイルのパスを任意で受け取る引数を追加します。
+
+2.  **データ読み込みクラスのリファクタリング (`AWML3DInfo`)**
+    *   `AWML3DInfo.load`から`dataset_id`での絞り込み処理をなくします。infoファイル内のすべてのデータを読み込み、t4_datasetの名前（ディレクトリ名）をキーとしてデータを整理した`list[AWMLInfo]`を返すように変更します。
+
+
+3. dataname_to_anntool_id
+
+- dataname_to_anntool_idがなければ、infoファイルに含まれるすべてのt4_dataset名を処理対象とします。annotaion_tool_idはuuidを生成して付与します
+
+4.  **`DeepenDataset`クラスの更新**
+  - `load_from_info`を`create_from_info`に変更し、jsonのsaveを行うことを責務に含めていると明示します。
+  - `create_from_info`の中で、`Pseudo_<t4_dataset名>.json`という命名規則でファイルを保存します。
+
+5.  **メイン変換ロジックの更新 (`create_annotation_tool_format`)**
+
+- この関数は、info.pklとIDマッピングを元に、データセットごとのAnnotationToolDatasetオブジェクトを生成し、リスト (list[AnnotationToolDataset]) として返す責務を持つ。
+
+
+create_annotation_tool_format の中での処理フロー
+
+```python
+
+# load awml datasets
+awml_datasets: list[AWMLInfo] = AWML3DInfo.load(info_path=args.input)
+
+if not dataname_to_anntool_id:
+    # info.pklに含まれるすべてのt4_dataset名を取得し、uuidを生成して対応付ける
+    dataname_to_anntool_id = {
+        t4_name: str(uuid.uuid4()) for t4_name in awml_datasets.get_all_t4_dataset_names()
+    }
+
+annotation_tool_format_dataset: list[AnnotationToolDataset] = convert_pseudo_to_annotation_tool_format(
+    awml_datasets: list[AWMLInfo]=awml_datasets, output_dir=args.output_dir, output_format=args.output_format, dataname_to_anntool_id=dataname_to_anntool_id,
+)
+```
