@@ -26,9 +26,6 @@ TODO
 - ANNOTATION_TOOL_CLASSESの処理
   - ポリモーフィズムを使えるという意味では良い。
   - strからclassへのmapping方法が微妙。
-- deepen file nameの処理
-  - https://github.com/tier4/AWML/pull/139#discussion_r2576479517
-
 
 DONE
 - 日本語コメントを除去する
@@ -37,6 +34,8 @@ DONE
   - 方針: データ構造に、データ構造を処理する処理を紐付ける: カプセル化
   - Deepen3DBBoxFieldsに、T4Box3Dからloadするメンバ関数を追加
   - AWMLInfoに、frameごとのlist[T4Box3D]を作成するメンバ関数を追加
+- deepen file nameの処理
+  - https://github.com/tier4/AWML/pull/139#discussion_r2576479517
 
 ## 12/03 変更点
 
