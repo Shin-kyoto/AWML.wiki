@@ -23,13 +23,14 @@
 
 TODO
 
-- 日本語コメントを除去する
 - ANNOTATION_TOOL_CLASSESの処理
   - ポリモーフィズムを使えるという意味では良い。
   - strからclassへのmapping方法が微妙。
 - deepen file nameの処理
+- _build_scene_annotationsがごついので、分割したい
 
 DONE
+- 日本語コメントを除去する
 - print -> logger
 
 ## 12/03 変更点
