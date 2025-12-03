@@ -25,3 +25,15 @@
   - `dict[non annotated t4 name, deepen id]` を引数として受け取り、`dict[deepen id, deepen json path]`を出力するような関数を追加
 - `dict[non annotated t4 name, deepen id]`はyamlとして渡す
 
+### 要件
+
+- 1. --dataset-idの代わりに、non annotated t4 nameとdeepen idのマッピングを定義したYAMLファイルを受け取るようにする。
+- 2. info.pklには、YAMLで指定された各non annotated t4 name（ディレクトリ）が含まれている。
+- 3. 各non annotated t4 nameのデータに対し、`Pseudo_` prefixをつけてdeepen.jsonを作成する。
+  - e.g.
+    - non annotated t4 name: `DB_J6Gen2_v2_1_Shiojiri_kids_x2_dev_b3902d62-9777-496d-846b-39c3db7b9dcf_2025-04-09_11-34-42_11-35-0`
+    - deepen id: uuid
+    - deepen.jsonの名前: `Pseudo_DB_J6Gen2_v2_1_Shiojiri_kids_x2_dev_b3902d62-9777-496d-846b-39c3db7b9dcf_2025-04-09_11-34-42_11-35-0.json`
+- 4. 最終的に{deepen id: deepen json path}の辞書を出力する。
+
+ただし、non annotated t4 nameとdeepen idのマッピングを定義したYAMLファイルが引数になければ、info.pklに含まれる全てのnon annotated t4 nameを対象にして、deepen.jsonを`Pseudo_` prefix付きで生成する。
