@@ -21,6 +21,15 @@
 
 ## 12/04 TODO
 
+TODO
+
+- 日本語コメントを除去する
+- ANNOTATION_TOOL_CLASSESの処理
+  - ポリモーフィズムを使えるという意味では良い。
+  - strからclassへのmapping方法が微妙。
+- deepen file nameの処理
+
+DONE
 - print -> logger
 
 ## 12/03 変更点
