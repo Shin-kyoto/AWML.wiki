@@ -19,6 +19,10 @@
   - save()を呼ぶと、deepen.jsonが保存される
     - 既存のsave_deepen_jsonと同じ機能を提供
 
+## 12/04 TODO
+
+- print -> logger
+
 ## 12/03 変更点
 
 - 「non annotated t4の名前(ディレクトリ名)とdeepen idの対応関係」を受け取って、deepen datasetの作成を行うように変更
