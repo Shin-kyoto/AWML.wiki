@@ -21,6 +21,25 @@
 
 ## 知識メモ
 
+### `Type[]`
+
+```python
+dataset_cls: Type[AnnotationToolDataset]
+```
+
+Type は、Pythonの型ヒントにおいて「クラスオブジェクトそのもの」を指し示すために使われます。
+
+AnnotationToolDataset と Type[AnnotationToolDataset] の違いは以下の通りです。
+
+- variable: AnnotationToolDataset: variable は AnnotationToolDataset クラスのインスタンス（例: AnnotationToolDataset() によって作られたオブジェクト）であることを示します。
+
+- variable: Type[AnnotationToolDataset]: variable は AnnotationToolDataset クラスそのもの（またはそのサブクラス、例えば DeepenDataset）であることを示します。
+このコードでは、create_annotation_tool_format 関数が dataset_cls という引数を受け取ります。
+
+そして、関数内ではそのクラスのクラスメソッド create_from_info を呼び出しています。
+
+このように、インスタンスではなくクラス自体を引数として渡し、そのクラスが持つメソッド（この場合はクラスメソッド）を呼び出すために Type[...] という型ヒントが使われています。これにより、型チェッカーは dataset_cls がクラスであり、create_from_info メソッドを持っていることを正しく理解できます。
+
 ### `from __future__ import annotations`
 
 `from __future__ import annotations` は、Pythonの型ヒントで「前方参照」を有効にするために記述されています。
